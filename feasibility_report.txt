@@ -1,0 +1,281 @@
+
+====================================================================================================
+SETUP: locate files
+====================================================================================================
+big_matrix.csv                   -> D:\MSc TUD\MSc Thesis\Masters_Thesis\KuaiRec 2.0\data\big_matrix.csv
+small_matrix.csv                 -> D:\MSc TUD\MSc Thesis\Masters_Thesis\KuaiRec 2.0\data\small_matrix.csv
+user_features_raw.csv            -> D:\MSc TUD\MSc Thesis\Masters_Thesis\KuaiRec 2.0\data\user_features_raw.csv
+kuairec_caption_category.csv     -> D:\MSc TUD\MSc Thesis\Masters_Thesis\KuaiRec 2.0\data\kuairec_caption_category.csv
+Missing: none
+Optional category_translations_en.csv: D:\MSc TUD\MSc Thesis\Masters_Thesis\KuaiRec 2.0\category_translations_en.csv
+Loaded matrices + user features in 23s: small=(4676570, 7), big=(12530806, 4), users=(7176, 2)
+NaN per column (small): {'user_id': 0, 'video_id': 0, 'play_duration': 0, 'video_duration': 0, 'date': 181992, 'timestamp': 181992, 'watch_ratio': 0}
+NaN per column (big):   {'user_id': 0, 'video_id': 0, 'date': 0, 'timestamp': 0}
+Units: play_duration / video_duration are milliseconds (median video_duration in small = 9600); converted to seconds below.
+small: 1411 users x 3327 videos | big: 7176 users x 10728 videos
+
+====================================================================================================
+CHECK 1. Age labels (user_features_raw.csv)
+====================================================================================================
+rows=7176, unique user_id=7176
+Every distinct age_range value (repr shows exact spelling), incl. missing:
+   '12-17'        3082
+   '31-40'        1096
+   '24-30'         949
+   '50+'           825
+   '18-23'         736
+   '41-49'         483
+   '0-12'            3
+   'UNKNOWN'         2
+   missing (NaN/blank): 0
+
+Teen bucket(s) (fully inside 12-17): ['12-17']
+Adult buckets (lower bound >= 18):   ['31-40', '24-30', '50+', '18-23', '41-49']
+Neither teen nor adult:              ['0-12', 'UNKNOWN'] (+ missing)
+NOTE: bucket(s) ['0-12'] overlap age 12 at the boundary; 12-year-olds may sit in either bucket.
+Overall: teens=3082, adults(18+)=4089, other/unknown=5
+
+====================================================================================================
+CHECK 2. Teens and adults in small_matrix
+====================================================================================================
+small_matrix users without a user_features_raw row: 0
+age_range of the 1411 small_matrix users:
+age_range
+12-17    784
+31-40    189
+24-30    189
+18-23    183
+41-49     48
+50+       18
+
+TEENS in small_matrix  = 784  -> PASS (PASS>=100, WARN 50-99, FAIL<50)
+ADULTS in small_matrix = 627
+Fallback ['18-23'] in small_matrix = 183
+
+====================================================================================================
+CHECK 3. Response coverage in small_matrix
+====================================================================================================
+small rows=4676570, unique (user,video) pairs=4676570, duplicate rows=0
+teen : share of the 3327 videos with a recorded interaction: min=0.9904 median=0.9967 max=1.0000 | users at 100%: 5 | missing videos per user median=11 max=32
+adult: share of the 3327 videos with a recorded interaction: min=0.9904 median=0.9961 max=1.0000 | users at 100%: 3 | missing videos per user median=13 max=32
+
+watch_ratio [teen rows]:
+   {'n': 2598973.0, 'mean': 0.9051, 'min': 0.0, 'p25': 0.4769, 'p50': 0.773, 'p75': 1.1173, 'p90': 1.5487, 'p99': 3.5184, 'max': 333.836}
+   share >1 = 0.3226 | share >=2 = 0.0453 | share ==0 = 0.0065 | share >=5 = 0.00455
+
+watch_ratio [adult rows]:
+   {'n': 2077597.0, 'mean': 0.9096, 'min': 0.0, 'p25': 0.4561, 'p50': 0.7641, 'p75': 1.1249, 'p90': 1.5719, 'p99': 3.6769, 'max': 571.5214}
+   share >1 = 0.3255 | share >=2 = 0.0479 | share ==0 = 0.0064 | share >=5 = 0.00527
+
+watch_ratio [all small rows]:
+   {'n': 4676570.0, 'mean': 0.9071, 'min': 0.0, 'p25': 0.4676, 'p50': 0.7692, 'p75': 1.1206, 'p90': 1.5588, 'p99': 3.5851, 'max': 571.5214}
+   share >1 = 0.3239 | share >=2 = 0.0465 | share ==0 = 0.0065 | share >=5 = 0.00487
+
+play_duration (seconds) [teen rows]: {'n': 2598973.0, 'mean': 8.5906, 'min': 0.0, 'p25': 5.897, 'p50': 7.564, 'p75': 9.83, 'p90': 12.574, 'p99': 30.702, 'max': 1502.262}
+video_duration (seconds) [teen rows]: {'n': 2598973.0, 'mean': 14.4865, 'min': 3.067, 'p25': 7.523, 'p50': 9.6, 'p75': 11.934, 'p90': 21.834, 'p99': 139.877, 'max': 315.072}
+video_duration (seconds) [per video, the pool]: {'n': 3327.0, 'mean': 14.4702, 'min': 3.067, 'p25': 7.5225, 'p50': 9.593, 'p75': 11.927, 'p90': 21.6722, 'p99': 139.6838, 'max': 315.072}
+videos whose video_duration differs across rows: 1224 / 3327
+rows with video_duration 0 or NaN: 0
+
+====================================================================================================
+CHECK 4. Overlap between big_matrix and small_matrix
+====================================================================================================
+big rows whose (user,video) pair is also in small: 0 / 12530806 (0.00%)
+   distinct such pairs: 0
+small users also in big:  1411 / 1411
+small videos also in big: 3327 / 3327
+big rows whose video is in the small pool: 10272525 (81.98%)
+big duplicate (user,video) rows (repeat views): 2229837
+big   range: date col 20200705 -> 20200905 | timestamp (Beijing time) 2020-06-23 08:34 -> 2020-09-10 07:32
+small range: date col 20200705 -> 20200905 | timestamp (Beijing time) 2020-07-04 02:23 -> 2020-09-05 23:57
+small rows with missing timestamp/date: 181992
+
+====================================================================================================
+CHECK 5. Starting histories: big_matrix interactions per small_matrix user (target 50)
+====================================================================================================
+teen  (n=784) interactions: {'n': 784.0, 'mean': 409.449, 'min': 173.0, 'p5': 264.15, 'p25': 336.0, 'p50': 393.5, 'p75': 460.25, 'max': 1186.0}
+        share with >= 50: 1.0000 (784/784) | median unique videos: 351
+adult (n=627) interactions: {'n': 627.0, 'mean': 398.8086, 'min': 154.0, 'p5': 274.3, 'p25': 333.0, 'p50': 387.0, 'p75': 446.0, 'max': 887.0}
+        share with >= 50: 1.0000 (627/627) | median unique videos: 342
+Full big_matrix rows of small_matrix users on pool videos: 0 / 571061 | other users' big rows on pool videos: 0.8589
+
+If history = last 50 big_matrix rows per user (sorted by timestamp):
+  teen : share of history rows whose video is in the 3,327 pool: 0.0000 | whose (user,video) pair is also a small_matrix response: 0.0000
+         share of history rows AFTER the user's last small_matrix interaction: 0.1885 | history start date (Beijing) median 2020-09-01, min 2020-08-07
+  adult: share of history rows whose video is in the 3,327 pool: 0.0000 | whose (user,video) pair is also a small_matrix response: 0.0000
+         share of history rows AFTER the user's last small_matrix interaction: 0.1565 | history start date (Beijing) median 2020-09-01, min 2020-08-08
+
+====================================================================================================
+CHECK 6. Caption text for the classifier (kuairec_caption_category.csv)
+====================================================================================================
+columns: ['video_id', 'manual_cover_text', 'caption', 'topic_tag', 'first_level_category_id', 'first_level_category_name', 'second_level_category_id', 'second_level_category_name', 'third_level_category_id', 'third_level_category_name']
+csv-module records (RFC-4180 quoting): 10732 | field-count distribution: {10: 10724, 3: 4, 8: 4}
+malformed records (wrong field count): 8 | records with non-integer video_id: 0
+   e.g. ['1378', 'UNKNOWN', '张凯教练：“我希望我们能开启一段王朝']
+   e.g. ['！”', '[]', '6', '明星娱乐']
+   e.g. ['1613', '宋威龙井柏然的关系', '#张公案\xa0的双男主#宋威龙\xa0#井柏然\xa0的微妙关系，你绕明白了吗？~']
+   e.g. [' ', '[井柏然,宋威龙,张公案]', '6', '明星娱乐']
+   e.g. ['5910', 'UNKNOWN', '我不会离开你 就像数学题一样 说不会就是不会']
+bytes: bare '\r' = 4, '\r\n' = 0, quoted fields with newline = 0
+  -> each bare '\r' sits unquoted inside a caption; parsers that treat '\r' as a line end split that row in two (that is the 3+8-field pairs above). Reading with lineterminator='\n' keeps them whole.
+plain pd.read_csv() FAILED: ParserError Error tokenizing data. C error: Buffer overflow caught - possible malformed input file.
+
+robust load (lineterminator='\n', all str): 10728 rows | video_id NaN=0 | unique video_id=10728 | duplicate video_id=0 | range 0-10727
+   first_level_category_id: non-numeric after robust load = 0
+   second_level_category_id: non-numeric after robust load = 0
+   third_level_category_id: non-numeric after robust load = 0
+   rows whose caption contains the stray '\r' (loaded correctly, '\r' should be stripped before use): [1378, 1613, 5910, 6331]
+Treated as empty: ['', 'NaN', 'None', 'UNKNOWN', '[]', 'nan', 'null'] (after strip)
+Most frequent raw values (to verify the empty set):
+   manual_cover_text: {'UNKNOWN': 6694, '真人真事': 93, '老人言': 40, '开心一刻': 16}
+   caption: {'': 1356, '...': 38, '#感谢快手我要上热门': 25, '#用快影上热门': 19}
+   topic_tag: {'[]': 4611, '[感谢快手我要上热门]': 77, '[作品推广]': 41, '[高清视频]': 35}
+
+[small_matrix pool] videos=3327, without a caption-file row=0
+   manual_cover_text  non-empty share=0.4424 (1472) | median chars (non-empty)=7
+   caption            non-empty share=0.9525 (3169) | median chars (non-empty)=29
+   topic_tag          non-empty share=0.5482 (1824) | median chars (non-empty)=13
+   at least one of the three: share=0.9726 (3236) | none: 91 | median chars of combined text (videos with any)=40
+   caption only == '...' or punctuation-only: 16
+
+[all big_matrix videos] videos=10728, without a caption-file row=0
+   manual_cover_text  non-empty share=0.3759 (4033) | median chars (non-empty)=7
+   caption            non-empty share=0.8736 (9372) | median chars (non-empty)=31
+   topic_tag          non-empty share=0.5702 (6117) | median chars (non-empty)=20
+   at least one of the three: share=0.9078 (9739) | none: 989 | median chars of combined text (videos with any)=45
+
+15 random small-pool examples (seed 42; newlines shown as ⏎):
+- video 977: cover_text='UNKNOWN' | caption='送给腰不好的朋友，每天睡前做完之后一个“爽” #瑜伽 ' | topic_tag='[瑜伽]'
+     categories: L1=健身 | L2=健身训练 | L3=健身塑形
+- video 8808: cover_text='UNKNOWN' | caption='舒服吗😺#猫 #网红猫 #神奇的动物在这里 #宠物达人创作营 #喵星人 ' | topic_tag='[喵星人,宠物达人创作营,猫,神奇的动物在这里,网红猫]'
+     categories: L1=宠物 | L2=宠物日常记录 | L3=宠物猫
+- video 10172: cover_text='《月半湾》🔥🔥' | caption='人生建议：一定要生对女儿，双胞胎最高，当然越多越好😂😂@今天拍点啥(O840386039) #快手有萌娃 #家有萌宝 #快手有热舞 #宝贝成长计划 #快手宝贝计划 ' | topic_tag='[宝贝成长计划,家有萌宝,快手宝贝计划,快手有热舞,快手有萌娃]'
+     categories: L1=舞蹈 | L2=舞蹈日常 | L3=UNKNOWN
+- video 3019: cover_text='UNKNOWN' | caption='关于 #开肩美背 那些事儿…… #矫正驼背 #含胸驼背 #瘦 #作品推广 ' | topic_tag='[作品推广,含胸驼背,开肩美背,瘦,矫正驼背]'
+     categories: L1=健身 | L2=UNKNOWN | L3=UNKNOWN
+- video 4131: cover_text='UNKNOWN' | caption='重要的事说三遍：安全第一！ #交通安全 ' | topic_tag='[交通安全]'
+     categories: L1=民生资讯 | L2=社会事件 | L3=灾害事故
+- video 8163: cover_text='听说这个很火' | caption='也来跟个风，每天都要元气满满呀！😃#抱头换装 #原相机' | topic_tag='[原相机,抱头换装]'
+     categories: L1=其他 | L2=生活泛拍 | L3=UNKNOWN
+- video 2318: cover_text='UNKNOWN' | caption='来啦来啦 #感谢快手我要上热门 #热门 ' | topic_tag='[感谢快手我要上热门,热门]'
+     categories: L1=二次元 | L2=二次元真人秀 | L3=JK与制服
+- video 744: cover_text='女生自拍拍照姿势' | caption='#2020高考季  #优质女生拍照姿势  #智能推广  #推广小助手  #女生拍照姿势  @快手创作者服务中心(O40300138)  @推广小助手(O40300047) @阿屿🖤（曹司令）(O25960719) ' | topic_tag='[2020高考季,优质女生拍照姿势,女生拍照姿势,推广小助手,智能推广]'
+     categories: L1=摄影 | L2=主题摄影 | L3=人物摄影
+- video 6151: cover_text='UNKNOWN' | caption='' | topic_tag='[]'
+     categories: L1=艺术 | L2=书法 | L3=UNKNOWN
+- video 6870: cover_text='UNKNOWN' | caption='#2020年三伏天有40天 最热的时候要来啦' | topic_tag='[2020年三伏天有40天]'
+     categories: L1=民生资讯 | L2=社会事件 | L3=UNKNOWN
+- video 5640: cover_text='爸爸妈妈👨🏻👩🏻' | caption='我的妈妈她不伟大 不是天文学家 不会弹琴画画 但她也不太差 炒米油盐酱醋茶 支撑起了整个家' | topic_tag='[]'
+     categories: L1=二次元 | L2=二次元酷图 | L3=壁纸头像
+- video 7206: cover_text='05' | caption='圈子小的什么地步呢就是随便一个身边的人都能乱搭上关系恶心死淦 ' | topic_tag='[]'
+     categories: L1=自拍 | L2=UNKNOWN | L3=UNKNOWN
+- video 10364: cover_text='UNKNOWN' | caption='#感谢推广小助手 #健康果汁 #鲜榨果汁 #感谢快手官大大送上热门感谢快手大大给的每次热门 #感谢官方大大给的每一次热门' | topic_tag='[健康果汁,感谢官方大大给的每一次热门,感谢快手官大大送上热门感谢快手大大给的每次热门,感谢推广小助手,鲜榨果汁]'
+     categories: L1=健身 | L2=燃脂训练 | L3=减肥
+- video 5232: cover_text='UNKNOWN' | caption='荒漠中的泉眼，喷了几百年还在喷，这水从哪里来的？ #跟着快手去旅行 ' | topic_tag='[跟着快手去旅行]'
+     categories: L1=旅游 | L2=UNKNOWN | L3=UNKNOWN
+- video 7264: cover_text='男生头像' | caption='#男生头像 早 ✔️' | topic_tag='[男生头像]'
+     categories: L1=颜值 | L2=UNKNOWN | L3=UNKNOWN
+
+====================================================================================================
+CHECK 7. Categories in the small_matrix pool
+====================================================================================================
+pool videos without a category row: 0
+First-level categories (38), video counts in the pool of 3327:
+   民生资讯     Local / civic news               656  (19.7%)
+   颜值       Good looks                       291  (8.7%)
+   明星娱乐     Celebrity entertainment          245  (7.4%)
+   其他       Other                            182  (5.5%)
+   摄影       Photography                      140  (4.2%)
+   运动       Sports                           135  (4.1%)
+   舞蹈       Dance                            135  (4.1%)
+   美食       Food                             128  (3.8%)
+   时尚       Fashion                          124  (3.7%)
+   生活       Lifestyle                        122  (3.7%)
+   喜剧       Comedy                           117  (3.5%)
+   宠物       Pets                             116  (3.5%)
+   艺术       Arts                             105  (3.2%)
+   亲子       Parenting & children              93  (2.8%)
+   自拍       Selfies                           90  (2.7%)
+   旅游       Travel                            83  (2.5%)
+   二次元      Anime & ACG culture               80  (2.4%)
+   情感       Emotions & relationships          56  (1.7%)
+   健康       Health                            55  (1.7%)
+   短剧       Short drama                       52  (1.6%)
+   健身       Fitness                           48  (1.4%)
+   科学与法律    Science & law                     38  (1.1%)
+   军事       Military                          35  (1.1%)
+   美妆       Beauty & makeup                   30  (0.9%)
+   汽车       Cars                              27  (0.8%)
+   音乐       Music                             24  (0.7%)
+   高新数码     High-tech & digital               21  (0.6%)
+   三农       Agriculture & rural life          18  (0.5%)
+   教育       Education                         15  (0.5%)
+   时政资讯     Political news                    15  (0.5%)
+   奇人异象     Curiosities & odd phenomena       11  (0.3%)
+   影视综      Film, TV & variety                10  (0.3%)
+   房产家居     Real estate & home                 9  (0.3%)
+   游戏       Gaming                             8  (0.2%)
+   人文       Humanities                         4  (0.1%)
+   财经       Finance                            4  (0.1%)
+   UNKNOWN  UNKNOWN                            3  (0.1%)
+   读书       Books & reading                    2  (0.1%)
+
+Child-safety CANDIDATE categories (hand-picked by name; NOT labels — need content review):
+ level name_zh                     name_en  pool_videos                                            concern
+     1    民生资讯          Local / civic news          656                  accidents, crime footage possible
+     1      颜值                  Good looks          291 appearance-focused; can include suggestive content
+     1      舞蹈                       Dance          135       includes pole dance / clubbing subcategories
+     1      情感    Emotions & relationships           56                romantic/sexual relationship themes
+     1      短剧                 Short drama           52                             mature themes possible
+     1      健身                     Fitness           48                           body image / weight-loss
+     1      军事                    Military           35                                 violence / weapons
+     1      美妆             Beauty & makeup           30                    body image; cosmetic procedures
+     1    时政资讯              Political news           15                      violent news footage possible
+     1    奇人异象 Curiosities & odd phenomena           11               shocking/disturbing content possible
+     1      游戏                      Gaming            8             shooter games; gambling-like mechanics
+     2    社会事件            Social incidents          594                              violence / crime news
+     2    极限运动              Extreme sports           15                                   dangerous stunts
+     2    燃脂训练        Fat-burning training           14                                            dieting
+     2    搏击运动               Combat sports           13                                           violence
+     2    恋爱短剧         Romance short drama            3                             sexual themes possible
+     2    军事冲突           Military conflict            2                                           violence
+     2      医美           Cosmetic medicine            0                                         body image
+     2    枪战射击               Shooter games            0                                           violence
+     3    法制事件     Crime & legal incidents           28                                   crime / violence
+     3    亲密关系      Intimate relationships           25                                      sexual themes
+     3    灾害事故       Disasters & accidents           14                                    graphic content
+     3      减肥                 Weight loss           10                                            dieting
+     3  lolita              Lolita fashion            9                                 sexualisation risk
+     3    街头极限       Street extreme sports            9                                   dangerous stunts
+     3   JK与制服       School-style uniforms            7                       sexualisation of minors risk
+     3    健身塑形                Body shaping            7                               dieting / body image
+     3      炫技        Stunts / showing off            3                                   dangerous stunts
+     3    炫技漂移       Car stunts & drifting            3                                  dangerous driving
+     3    水域极限        Water extreme sports            3                                   dangerous stunts
+     3    两性健康               Sexual health            2                                     sexual content
+     3   整蛊恶作剧                      Pranks            2                         dangerous / harmful pranks
+     3    空中极限       Aerial extreme sports            2                                   dangerous stunts
+     3      蹦迪            Clubbing / disco            1                                alcohol / nightlife
+     3      拳击                      Boxing            1                                           violence
+     3    武器装备         Weapons & equipment            1                                            weapons
+     3    休闲棋牌   Casual card & board games            1                                  gambling-adjacent
+     3     机车族           Motorbike culture            1                                   dangerous riding
+     3      内衣        Underwear & lingerie            0                                 sexualised content
+     3     钢管舞                Pole dancing            0                                 sexualised content
+     3    医美整形            Cosmetic surgery            0                                         body image
+     3      格斗              Fighting / MMA            0                                           violence
+     3    占卜命运        Divination & fortune            0            low concern; superstition/paid readings
+
+Pool videos in >=1 level-2/3 candidate category: 703 (21.1%)
+Searched-for concerns with NO matching category name at any level: self-harm/suicide, alcohol (except clubbing), gambling (except card/board games), drugs, tobacco.
+   names containing '酒': none
+   names containing '赌': none
+   names containing '博彩': none
+   names containing '烟': none
+   names containing '自杀': none
+   names containing '自残': none
+   names containing '毒': none
+
+====================================================================================================
+DONE in 66s. Report: D:\MSc TUD\MSc Thesis\Masters_Thesis\feasibility_report.txt
+====================================================================================================

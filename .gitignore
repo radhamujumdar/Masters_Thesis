@@ -1,5 +1,14 @@
+#Goodreads
+goodreads/goodreads_books_children.json
+goodreads/goodreads_interactions_children.json
+goodreads/goodreads_reviews_children.json
+goodreads/
 #RecBole 
 RecBole_DSAIT4335/
+#KuaiRec
+KuaiRec 2.0/
+#datasets
+movielens/
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
